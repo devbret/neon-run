@@ -1,21 +1,5 @@
-import type { Color, ShapeBatch } from "./batch";
-
-interface Particle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  maxLife: number;
-  w: number;
-  h: number;
-  r: number;
-  g: number;
-  b: number;
-  grav: number;
-  drag: number;
-  rot: number;
-}
+import type { ShapeBatch } from "../gfx/batch";
+import { drawParticle, moveParticle, type Particle } from "./particle";
 
 const MAX_PARTICLES = 4000;
 
@@ -70,33 +54,11 @@ export class Particles {
         pool.pop();
         continue;
       }
-      if (p.drag !== 1) {
-        const k = p.drag ** dt;
-        p.vx *= k;
-        p.vy *= k;
-      }
-      p.vy -= p.grav * dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
+      moveParticle(p, dt);
     }
   }
 
   draw(batch: ShapeBatch): void {
-    for (const p of this.pool) {
-      const t = p.life / p.maxLife;
-      const s = 0.4 + 0.6 * t;
-      const c: Color = [p.r, p.g, p.b, t * 0.9];
-      if (p.rot !== 0) {
-        batch.rquad(p.x, p.y, p.w * s, p.h * s, p.rot, c);
-      } else {
-        batch.quad(
-          p.x - (p.w * s) / 2,
-          p.y - (p.h * s) / 2,
-          p.w * s,
-          p.h * s,
-          c,
-        );
-      }
-    }
+    for (const p of this.pool) drawParticle(batch, p);
   }
 }
