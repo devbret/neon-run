@@ -1,24 +1,8 @@
-import { createProgram } from "./gl";
-import { SHAPE_FS, SHAPE_VS } from "./shaders";
+import { SHAPE_FS, SHAPE_VS } from "../shaders/shape";
+import type { Color } from "./color";
+import { createProgram } from "./program";
 
-export type Color = readonly [number, number, number, number];
-
-const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
-
-export function hueRotate(c: Color, a: number): Color {
-  if (a === 0) return c;
-  const cs = Math.cos(a);
-  const sn = Math.sin(a);
-  const k = 0.5773503;
-  const [r, g, b] = c;
-  const d = k * k * (r + g + b) * (1 - cs);
-  return [
-    clamp01(r * cs + k * (b - g) * sn + d),
-    clamp01(g * cs + k * (r - b) * sn + d),
-    clamp01(b * cs + k * (g - r) * sn + d),
-    c[3],
-  ];
-}
+export type View = readonly [number, number, number, number];
 
 const FLOATS_PER_VERT = 6;
 
@@ -111,7 +95,7 @@ export class ShapeBatch {
     this.tri(x1, y1, x3, y3, x4, y4, c);
   }
 
-  flush(view: readonly [number, number, number, number]): void {
+  flush(view: View): void {
     if (this.count === 0) return;
     const gl = this.gl;
     gl.useProgram(this.prog);
